@@ -36,26 +36,28 @@ MediaHub CLI는 고성능 Go 언어로 구현된 암호화 파일 공유 및 미
 ### 직접 빌드
 ```bash
 git clone https://github.com/k-atusa/MediaHub-CLI.git
-cd MediaHub-CLI
-go build -ldflags="-s -w" -trimpath -o mediahub .
+cd MediaHub-CLI/code
+go build -ldflags="-s -w" -trimpath -o ../mediahub .
 ```
 
 ### 크로스 컴파일 (Multi-Platform)
 ```bash
+cd MediaHub-CLI/code
+
 # macOS (Apple Silicon ARM64)
-CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -trimpath -o mediahub-darwin-arm64 .
+CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -trimpath -o ../mediahub-darwin-arm64 .
 
 # macOS (Intel x86_64)
-CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -trimpath -o mediahub-darwin-amd64 .
+CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -trimpath -o ../mediahub-darwin-amd64 .
 
 # Linux (x86_64)
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -trimpath -o mediahub-linux-amd64 .
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -trimpath -o ../mediahub-linux-amd64 .
 
 # Linux (ARM64)
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -trimpath -o mediahub-linux-arm64 .
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -trimpath -o ../mediahub-linux-arm64 .
 
 # Windows (x86_64)
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -trimpath -o mediahub-windows-amd64.exe .
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -trimpath -o ../mediahub-windows-amd64.exe .
 ```
 
 ---
@@ -181,28 +183,33 @@ mediahub import share_token.txt
 mediahub folder import "#START#..." --password "ShareSecretKey!"
 ```
 
+### 6. 대화형 TUI 브라우저 (BubbleTea & Lipgloss)
+
+```bash
+# 인자 없이 실행하거나 tui 명령으로 실행
+mediahub
+# 또는
+mediahub tui
+```
+- `↑`/`↓` (`j`/`k`): 이동, `Enter`: 폴더 열기, `Esc`: 뒤로, `d`: 다운로드, `s`: 스트리밍 URL 생성, `r`: 새로고침, `q`: 종료
+
 ---
 
 ## 아키텍처 및 내부 구조 (Architecture)
 
 ```
 MediaHub-CLI/
-├── cmd/               # Cobra 기반 CLI 명령어 구현체
-│   ├── auth.go        # login, logout, status
-│   ├── file.go        # upload, download, delete, trim, list
-│   ├── folder.go      # create, delete, unlink, share, import
-│   ├── play.go        # on-demand video streaming & player runner
-│   ├── root.go        # 전역 옵션 및 클라이언트 초기화
-│   └── ui.go          # ANSI 컬러, 진행률 바, 테이블 렌더러
-├── pkg/
-│   ├── bencode/       # Base64 분할 인코딩 및 NFC 정규화
-│   ├── bencrypt/      # Argon2id, SHA3-256/512, AES-256-GCM, GCMx 스트리밍
-│   ├── client/        # MediaHub REST API 및 Zero-Knowledge 클라이언트
-│   ├── opsec/         # Opsec 헤더, Cfg 직렬화, 트래픽 난독화 패딩, 공유 토큰
-│   └── proxy/         # Range 206 실시간 스트리밍 HTTP 프록시 엔진
-├── test/
-│   └── e2e_test.go    # 클라이언트, 프록시, 암호화 전 과정 E2E 테스트
-└── main.go
+├── code/
+│   ├── go.mod             # Go 모듈 정의 (자체 패키지 임포트 없음)
+│   ├── go.sum
+│   ├── Main.go            # 진입점, TUI 실행 및 전체 CLI 명령
+│   ├── UI.go              # CLI 테이블/진행률 바 + BubbleTea/Lipgloss TUI
+│   ├── Client.go          # 클라이언트, 인증, 세션, 폴더/공유, 공통 헬퍼 (USAG-Lib 기반)
+│   ├── Media.go           # 파일 CRUD, 암호화 전송, 썸네일 및 Range 206 스트리밍 프록시
+│   └── MediaHub_test.go   # UI, TUI, CLI 및 클라이언트·프록시 통합 테스트
+├── build.sh
+├── README.md
+└── LICENSE.txt
 ```
 
 ---

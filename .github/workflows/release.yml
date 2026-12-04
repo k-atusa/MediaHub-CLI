@@ -33,17 +33,18 @@ jobs:
           echo "tag=${RAW_TAG}" >> $GITHUB_OUTPUT
 
       - name: Build binaries
+        working-directory: code
         env:
           VER: ${{ steps.get_version.outputs.version }}
         run: |
-          mkdir -p dist
+          mkdir -p ../dist
           
-          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "dist/mediahub-cli-${VER}-windows-amd64.exe" .
-          CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "dist/mediahub-cli-${VER}-windows-arm64.exe" .
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "dist/mediahub-cli-${VER}-linux-amd64" .
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "dist/mediahub-cli-${VER}-linux-arm64" .
-          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "dist/mediahub-cli-${VER}-macos-arm64" .
-          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "dist/mediahub-cli-${VER}-darwin-arm64" .
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "../dist/mediahub-cli-${VER}-windows-amd64.exe" .
+          CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "../dist/mediahub-cli-${VER}-windows-arm64.exe" .
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "../dist/mediahub-cli-${VER}-linux-amd64" .
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "../dist/mediahub-cli-${VER}-linux-arm64" .
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "../dist/mediahub-cli-${VER}-macos-arm64" .
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w -X main.version=${VER}" -trimpath -o "../dist/mediahub-cli-${VER}-darwin-arm64" .
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2
