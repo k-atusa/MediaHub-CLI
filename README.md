@@ -183,15 +183,17 @@ mediahub import share_token.txt
 mediahub folder import "#START#..." --password "ShareSecretKey!"
 ```
 
-### 6. 대화형 TUI 브라우저 (BubbleTea & Lipgloss)
+### 6. 대화형 TUI 브라우저 (`mediahub tui`)
 
 ```bash
-# 인자 없이 실행하거나 tui 명령으로 실행
-mediahub
-# 또는
+# 인메모리 세션으로 TUI 브라우저 실행 (로컬 세션 파일을 생성하지 않음)
 mediahub tui
+
+# 플래그로 서버·계정을 지정해 바로 TUI 접속
+mediahub tui -s https://media.yourdomain.com:443 -u alice -p "YourPassword!"
 ```
-- `↑`/`↓` (`j`/`k`): 이동, `Enter`: 폴더 열기, `Esc`: 뒤로, `d`: 다운로드, `s`: 스트리밍 URL 생성, `r`: 새로고침, `q`: 종료
+- 폴더 화면: `↑`/`↓` (`j`/`k`) 이동, `Enter` 열기, `n` 생성, `x` 삭제, `r` 새로고침, `L` 로그아웃, `q` 종료
+- 파일 화면: `↑`/`↓` (`j`/`k`) 이동, `Esc` 뒤로, `u` 업로드, `d` 다운로드, `s` 스트리밍 URL 생성, `x` 삭제, `r` 새로고침, `q` 종료
 
 ---
 
@@ -200,13 +202,15 @@ mediahub tui
 ```
 MediaHub-CLI/
 ├── code/
-│   ├── go.mod             # Go 모듈 정의 (자체 패키지 임포트 없음)
+│   ├── go.mod             # Go 모듈 정의
 │   ├── go.sum
-│   ├── Main.go            # 진입점, TUI 실행 및 전체 CLI 명령
-│   ├── UI.go              # CLI 테이블/진행률 바 + BubbleTea/Lipgloss TUI
-│   ├── Client.go          # 클라이언트, 인증, 세션, 폴더/공유, 공통 헬퍼 (USAG-Lib 기반)
-│   ├── Media.go           # 파일 CRUD, 암호화 전송, 썸네일 및 Range 206 스트리밍 프록시
-│   └── MediaHub_test.go   # UI, TUI, CLI 및 클라이언트·프록시 통합 테스트
+│   ├── Main.go            # 진입점, RootCmd, 공통 클라이언트 초기화 및 tui 진입
+│   ├── Client.go          # UI 비의존 핵심: 인증, Bencrypt.Masker 키 보호, 세션(MemOnly), 폴더/공유
+│   ├── Files.go           # UI 비의존 핵심: 파일 전송(암복호화/썸네일/검사/청소)
+│   ├── Proxy.go           # UI 비의존 핵심: StreamProxy HTTP Range 스트리밍 서버 & 공용 포맷터
+│   ├── CLI.go             # CLI 출력/입력 및 Cobra CLI 명령어 계층
+│   ├── TUI.go             # BubbleTea & Lipgloss 기반 인메모리 TUI 계층
+│   └── MediaHub_test.go   # CLI 동등성, TUI 인메모리 격리 및 엔진 통합 테스트
 ├── build.sh
 ├── README.md
 └── LICENSE.txt
